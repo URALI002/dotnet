@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVS full stack course</title>
+<meta name="claude:search" content="A study app for a .NET and Angular full stack course. It has 42 dated lessons from C# basics to a routed Angular front end calling a secured ASP.NET Core API, a file explorer that replays how each project grew, setup checklists, practice exercises, interview cards and a glossary. Also known as a learning portal or course handbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout idea: a course IDE. Top bar, left outline, reading column, optional right rail. Colour = the stack: violet for .NET, amber SQL, teal EF, blue API, orange web, red Angular. */
+:root{--bg:#f6f5fb;--surface:#fff;--raised:#efedf8;--ink:#1c1833;--muted:#5f5a7d;--line:#dedaee;--accent:#5b32d6;--accent-ink:#fff;--accent-soft:#ece6ff;--ok:#16794f;--ok-soft:#dff3e8;--warn:#9a5f06;--warn-soft:#fbefd2;--bad:#b4283c;--bad-soft:#fbe1e5;--code-bg:#f1eff9;--shadow:0 1px 2px rgba(28,24,51,.06),0 6px 20px rgba(28,24,51,.05);--p1:#5b32d6;--p2:#7b3fc4;--p3:#b36a00;--p4:#0b857f;--p5:#2764d0;--p6:#1a4aa6;--p7:#d4561a;--p8:#d0173d;--p9:#a41f55;--display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110f1c;--surface:#1a1729;--raised:#242038;--ink:#ece9fb;--muted:#a8a3c8;--line:#2f2a48;--accent:#a28bff;--accent-ink:#13102a;--accent-soft:#2b2352;--ok:#58d39b;--ok-soft:#173a2c;--warn:#f0b650;--warn-soft:#3b2d10;--bad:#ff8a9b;--bad-soft:#40181f;--code-bg:#15122a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);--p1:#a28bff;--p2:#be8cf0;--p3:#f0b650;--p4:#4fd2cb;--p5:#7aa7ff;--p6:#6f94ee;--p7:#ff9a62;--p8:#ff6b88;--p9:#f07aa9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#110f1c;--surface:#1a1729;--raised:#242038;--ink:#ece9fb;--muted:#a8a3c8;--line:#2f2a48;--accent:#a28bff;--accent-ink:#13102a;--accent-soft:#2b2352;--ok:#58d39b;--ok-soft:#173a2c;--warn:#f0b650;--warn-soft:#3b2d10;--bad:#ff8a9b;--bad-soft:#40181f;--code-bg:#15122a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);--p1:#a28bff;--p2:#be8cf0;--p3:#f0b650;--p4:#4fd2cb;--p5:#7aa7ff;--p6:#6f94ee;--p7:#ff9a62;--p8:#ff6b88;--p9:#f07aa9;color-scheme:dark}
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font-family:var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="shell" id="shell">
+  <header class="topbar">
+    <button class="icon-btn menu-btn" data-act="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">{ }</span><span class="brand-name">EVS full stack</span><span class="brand-sub">.NET 10 + Angular 22</span></a>
+    <button class="search-btn" data-act="search" aria-label="Search the course"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search lessons, files, terms</span><kbd>/</kbd></button>
+    <div class="top-right">
+      <div class="mini-progress" id="topProgress" title="Course progress"></div>
+      <button class="icon-btn" data-act="theme" aria-label="Switch colour theme" id="themeBtn"></button>
+    </div>
+  </header>
+  <div class="body">
+    <div class="scrim" data-act="menu-close"></div>
+    <nav class="side" id="side" aria-label="Course outline"></nav>
+    <main class="main" id="main" tabindex="-1"><div class="loading">Loading the course…</div></main>
+  </div>
+</div>
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-box" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="overlay-head"><input id="q" type="search" placeholder="Search lessons, files, glossary terms" autocomplete="off" spellcheck="false"><button class="btn ghost" data-act="search-close">Close</button></div>
+    <div class="overlay-results" id="qres"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.1/highlight.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views.js"></script>
+<script src="js/explorer.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
